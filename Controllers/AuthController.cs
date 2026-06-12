@@ -16,43 +16,42 @@ namespace TimeKeepingAPI.Controllers
             _employeeService = employeeService;
         }
         
-
         [HttpPost("verify")]
         [ProducesResponseType(typeof(ApiResponse<AuthResponse>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]
         [ProducesResponseType(typeof(ApiResponse<object>), 401)]
         public async Task<IActionResult> Verify([FromBody] AuthRequest request)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(new ApiResponse<object>
+           if (!ModelState.IsValid)
+               return BadRequest(new ApiResponse<object>
                 {
-                    Success = false,
-                    Message = "Validation failed.",
-                    Data    = ModelState.Values
-                                .SelectMany(v => v.Errors)
-                                .Select(e => e.ErrorMessage)
+                 Success = false,
+                  Message = "Validation failed.",
+                   Data = ModelState.Values
+                         .SelectMany(v => v.Errors)
+                          .Select(e => e.ErrorMessage)
                 });
 
-            var emp = await _employeeService.GetByIdAsync(request.EmpID);
-            if (emp is null)
-                return Unauthorized(new ApiResponse<object>
-                {
-                    Success = false,
-                    Message = "Access Denied: ID entered is not detected in the system."
+        var emp = await _employeeService.GetByIdAsync(request.EmpID);
+         if (emp is null)
+           return Unauthorized(new ApiResponse<object>
+              {
+                  Success = false,
+                 Message = "Access Denied: ID entered is not detected in the system."
                 });
 
             return Ok(new ApiResponse<AuthResponse>
             {
                 Success = true,
                 Message = $"Welcome, {emp.FullName}!",
-                Data    = new AuthResponse
+                Data = new AuthResponse
                 {
-                    EmpID         = emp.EmpID,
-                    FullName      = emp.FullName,
+                    EmpID = emp.EmpID,
+                    FullName = emp.FullName,
                     AssignedHours = emp.AssignedHours,
-                    Message       = $"Your assigned hours: {emp.AssignedHours}"
-                }
-            });
-        }
-    }
+                    Message = $"Your assigned hours: {emp.AssignedHours}"
+              }
+         });
+     }
+  }
 }
